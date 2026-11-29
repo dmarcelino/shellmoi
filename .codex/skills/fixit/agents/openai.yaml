@@ -1,0 +1,7 @@
+interface:
+  display_name: "Fixit"
+  short_description: "Fix clear review findings, ask about the rest"
+  default_prompt: "Use $fixit to fix the review findings that have one clear, safe fix, and explain the ones that need my decision in simple words, with a recommendation."
+
+policy:
+  allow_implicit_invocation: false
