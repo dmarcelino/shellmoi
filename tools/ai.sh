@@ -7,11 +7,16 @@ install_claude() { curl -fsSL https://claude.ai/install.sh | "$BASH"; }
 # OpenAI Codex CLI
 install_codex() { curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh; }
 
-# Switches between Codex CLI accounts
+# Switches between Codex CLI accounts: github.com/Loongphy/codex-auth
 install_codex_auth() {
     ensure node
-    npm_global codex-auth
+    # The unscoped codex-auth package is another switcher with the same command
+    if npm ls -g codex-auth >/dev/null 2>&1; then
+        npm_global_remove codex-auth
+    fi
+    npm_global @loongphy/codex-auth
 }
+installed_codex_auth() { has codex-auth && npm ls -g @loongphy/codex-auth >/dev/null 2>&1; }
 
 # Code knowledge graph for AI agents
 install_codegraph() {

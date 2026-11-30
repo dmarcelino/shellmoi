@@ -156,7 +156,9 @@ expect_call "brew services start colima"
 expect_call "brew link --force node@$NODE_MAJOR"
 expect_call "brew install --quiet bun"
 expect_call "npm install -g @colbymchenry/codegraph"
-expect_call "npm install -g codex-auth"
+expect_call "npm install -g @loongphy/codex-auth"
+# The stubbed npm finds every package, so the old codex-auth is removed first
+expect_call "npm uninstall -g codex-auth"
 expect_call "brew install --quiet rsync"
 
 # macOS's own /usr/bin/rsync does not count: it lacks options push.sh uses

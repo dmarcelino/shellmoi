@@ -158,6 +158,14 @@ npm_global() {
     fi
 }
 
+npm_global_remove() {
+    if is_mac; then
+        npm uninstall -g "$@"
+    else
+        sudo npm uninstall -g "$@"
+    fi
+}
+
 # Adds a vendor apt repository signed with the key at key_url, e.g.
 #   add_apt_source docker https://download.docker.com/linux/ubuntu/gpg \
 #       "https://download.docker.com/linux/ubuntu $(os_codename) stable"
