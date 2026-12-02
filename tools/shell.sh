@@ -68,6 +68,9 @@ install_bat() {
     link_local batcat bat
 }
 
+# Shows images in the terminal, as pictures or colored text; cat for images
+install_chafa() { pkg_install chafa; }
+
 # Searches file contents by pattern; a faster grep that skips ignored files (rg)
 install_ripgrep() { pkg_install ripgrep; }
 installed_ripgrep() { has rg; }
