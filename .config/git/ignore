@@ -2,3 +2,4 @@
 .codegraph/
 .worktrees/
 .DS_Store
+.scratch/
