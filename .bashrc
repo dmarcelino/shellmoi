@@ -117,6 +117,8 @@ if [ -f ~/.config/bash/sensible/sensible.bash ]; then
     prompt_command=${prompt_command#history -a}
     prompt_command=${prompt_command#; }
     . ~/.config/bash/sensible/sensible.bash
+    # Keep - and _ distinct in tab completion (bash-sensible maps them together)
+    bind "set completion-map-case off"
     if [ -n "$prompt_command" ]; then
         PROMPT_COMMAND="$PROMPT_COMMAND; $prompt_command"
     fi
