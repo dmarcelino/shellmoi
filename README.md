@@ -274,7 +274,7 @@ On a new machine, `all` goes through every tool file, one checklist each:
 
 | File             | Tools                                                                                                                 |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `tools/shell.sh` | bash (macOS), bash-completion, diff-so-fancy, lazygit, fzf, fd, bat, ripgrep, jq, tmux, dos2unix, rsync               |
+| `tools/shell.sh` | bash (macOS), bash-completion, diff-so-fancy, lazygit, fzf, fd, bat, chafa, ripgrep, jq, tmux, dos2unix, rsync        |
 | `tools/dev.sh`   | gh, git-lfs, shellcheck, gitleaks, docker-ce, colima, rustup, worktrunk, go, node, bun, python, uv, sdkman, java, mvn |
 | `tools/cloud.sh` | kubectl, helm, aws, eksctl, terraform                                                                                 |
 | `tools/ai.sh`    | claude, codex, codex-auth, codegraph, openspec, archify, groma, impeccable                                            |
