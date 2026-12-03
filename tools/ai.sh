@@ -49,3 +49,17 @@ install_impeccable() {
     npx -y skills add pbakaus/impeccable --skill impeccable --agent claude-code codex --global --yes
 }
 installed_impeccable() { [ -e "$HOME/.claude/skills/impeccable" ]; }
+
+# Web search and scraping for AI agents, as clean markdown
+install_ketch() {
+    if is_mac; then brew_install ketch; return; fi
+    local version arch
+    version=$(gh_latest 1broseidon/ketch)
+    version=${version#v}
+    arch=$(uname -m | sed -e 's/aarch64/arm64/')
+    enter_tmp
+    curl -fsSLo ketch.tar.gz \
+        "https://github.com/1broseidon/ketch/releases/download/v$version/ketch_${version}_linux_$arch.tar.gz"
+    tar xf ketch.tar.gz ketch
+    sudo install ketch -D -t /usr/local/bin/
+}

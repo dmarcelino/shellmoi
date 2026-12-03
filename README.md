@@ -277,7 +277,7 @@ On a new machine, `all` goes through every tool file, one checklist each:
 | `tools/shell.sh` | bash (macOS), bash-completion, diff-so-fancy, lazygit, fzf, fd, bat, chafa, ripgrep, jq, tmux, dos2unix, rsync        |
 | `tools/dev.sh`   | gh, git-lfs, shellcheck, gitleaks, docker-ce, colima, rustup, worktrunk, go, node, bun, python, uv, sdkman, java, mvn |
 | `tools/cloud.sh` | kubectl, helm, aws, eksctl, terraform                                                                                 |
-| `tools/ai.sh`    | claude, codex, codex-auth, codegraph, openspec, archify, groma, impeccable                                            |
+| `tools/ai.sh`    | claude, codex, codex-auth, codegraph, openspec, archify, groma, impeccable, ketch                                     |
 
 On macOS most tools come from Homebrew, and nothing needs `sudo`. Docker runs in a
 [Colima](https://github.com/abiosoft/colima) VM that starts at login: the checklist shows
