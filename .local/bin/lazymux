@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Opens lazygit for the current folder in a new tmux window, right after this one; it closes
+# when lazygit quits. A script rather than a function in .bash_aliases, so `! lazymux` works
+# from Claude Code: its shell sources ~/.bashrc non-interactively, which stops before the
+# aliases. The claude alias hides TMUX_PANE from Claude, but keeps it in SHELLMOI_TMUX_PANE;
+# without either, tmux picks the most recently used session.
+pane=${TMUX_PANE:-${SHELLMOI_TMUX_PANE:-}}
+target=()
+if [ -n "$pane" ] && window=$(tmux display-message -p -t "$pane" '#{window_id}' 2>/dev/null); then
+    target=(-a -t "$window")
+fi
+exec tmux new-window "${target[@]}" -c "$PWD" -n lazygit lazygit

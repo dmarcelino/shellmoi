@@ -85,9 +85,10 @@ alias wsx='wt switch --base @ --create --execute=codex'
 
 # Claude Code shows working/done in the terminal title only outside tmux, so hide tmux from
 # it. Claude, and the commands it runs, then don't know they are inside tmux.
+# SHELLMOI_TMUX_PANE keeps the pane, for lazymux to open its window next to Claude's.
 # `wsc` starts claude through wt, not this alias. Defined first, so pr-review uses it.
 if [ -n "$TMUX" ]; then
-    alias claude='env -u TMUX -u TMUX_PANE claude'
+    alias claude='SHELLMOI_TMUX_PANE=$TMUX_PANE env -u TMUX -u TMUX_PANE claude'
 fi
 
 alias cld='claude -c || claude'
