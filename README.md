@@ -458,6 +458,11 @@ installed, and:
 
 `.config/git/ignore` is the global ignore file, and
 `.config/lazygit/config.yml` makes lazygit show diffs with diff-so-fancy too.
+`lazymux` opens lazygit for the current folder in a new tmux window, right after the
+current one, which closes when lazygit quits. It is a script in `.local/bin`, not an
+alias, so it also runs from Claude Code as `! lazymux`: Claude's shell loads `.bashrc`
+non-interactively, which skips `.bash_aliases`. The `claude` alias passes the tmux pane on
+as `SHELLMOI_TMUX_PANE`, so the window opens in Claude's session.
 
 Keep `user.name`, `user.email` and credential helpers in `~/.gitconfig`, which is not
 tracked. Git reads it after `.config/git/config`, and `git config --global` writes to it.
