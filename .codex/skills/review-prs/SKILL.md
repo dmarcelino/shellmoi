@@ -34,8 +34,9 @@ comments with `listJiraIssueComments`. If there is no Jira access, ask the user 
 ticket text. Pull out:
 - **Intent**: the problem, the proposed solution and the acceptance criteria.
 - **Release notes**: anything that tells people how to ship or undo the change. These are
-  often custom fields such as "Release Instructions" or "Revert Procedure", or a "Release
-  notes" section in the description or comments.
+  often custom fields such as "Release Instructions" or "Revert Procedure", including
+  separate fields for each environment such as Dev, Test/QAS or Prod, or a "Release notes"
+  section in the description or comments.
 
 **PR descriptions** (always). Read each with `gh pr view <url>` and note any release-notes
 section.
@@ -93,9 +94,16 @@ they are:
   "Reverting possible without actions" is wrong when the PRs add data changes, one-off
   scripts or infrastructure that a plain redeploy does not undo.
 
+Tickets may keep separate release instructions for each environment (such as Dev, Test or
+QAS, and Prod). Teams usually write one set, often for Prod, and adapt it for the others. As
+long as release instructions exist for any environment, treat them as the instructions for
+every environment: an empty field for another environment is not a finding. Check the
+instructions that exist for completeness and accuracy as above. Revert procedures work the
+same way.
+
 Rate these findings P1/P2 on the same scale as code findings and drop the rest. No release
-notes at all, while the PRs need manual steps, is itself a finding. When the PRs need no
-manual steps and there are no release notes, there is nothing to report.
+notes for any environment, while the PRs need manual steps, is itself a finding. When the
+PRs need no manual steps and there are no release notes, there is nothing to report.
 
 ## 5. Report
 
@@ -112,7 +120,11 @@ would have to decode.>
 ```markdown
 <remark text, GitHub markdown>
 ```
+
+---
 ````
+
+End each finding with a `---` line, outside the remark block, with a blank line before it.
 
 **URL.** Link the root cause and mention the symptom line in the remark. Prefer a line that is
 part of the PR diff, because only those lines take inline comments:
