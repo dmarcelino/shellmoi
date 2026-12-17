@@ -17,7 +17,9 @@ Everything else is either fixed or dismissed, with a short trace of why.
 ## Sort each finding
 
 1. **Re-check** it against the current code. Reviews produce false positives, and fixing a
-   non-bug adds risk. If it is false, dismiss it with a one-line reason.
+   non-bug adds risk. If it is false, dismiss it with a one-line reason. If it is a real
+   problem, also find what triggers it: follow the callers, inputs and configuration that
+   reach it.
 2. **Fix it now** only if all hold: there is one obvious correct fix, it stays inside the
    change under review, and it does not change behaviour that callers or users see.
 3. Otherwise it **needs the user's decision**: competing fixes, a visible behaviour, API or
@@ -37,12 +39,35 @@ question does.
 Use these sections, in this order, and leave out any that are empty:
 
 1. **Fixed**: one line each, plus how it was verified.
-2. **Needs your decision**: numbered. For each one, in ASD-STE100 Simplified Technical
-   English: what is wrong, why it matters, the options (A, B, ...), my recommendation and
-   why, and what happens if we leave it.
+2. **Needs your decision**: numbered, most pressing first (likelihood and impact together).
+   For each one, in ASD-STE100 Simplified Technical English: what is wrong, how likely it
+   is (problems only, see below), why it matters, the options (A, B, ...), my
+   recommendation and why, and what happens if we leave it.
 3. **Dismissed**: one line each, with the reason.
 4. **Not verified**: anything I could not check.
 
-Then stop and wait. The user may answer briefly ("1: yes, 2: B"). Apply those answers the
+### Likelihood
+
+For each problem, give one level, the trigger, and the evidence for it. Measure against
+normal use of the whole program, not against runs of the faulty code:
+
+- **Always**: every normal use triggers it.
+- **Common**: ordinary input or a common situation triggers it.
+- **Rare**: needs an unusual input, timing or failure. Name it.
+- **Not today**: nothing reaches it now, but a future change could. Name that change.
+- **Unknown**: the code does not tell. Say what would (logs, data, a question to the user).
+
+Do not invent percentages, and do not guess a level: use **Unknown**. Keep likelihood apart
+from impact: a rare data loss can still be worth a fix. Rare is not a reason to dismiss a
+finding, but it can be a reason to recommend leaving it.
+
+For a security finding, rate how easily an attacker can cause the trigger, not how often it
+occurs by chance. If an attacker can cause it at will, it is at least **Common**, however
+odd the input. It is **Rare** only if the attack also needs something the attacker does not
+control.
+
+### After the report
+
+Stop and wait. The user may answer briefly ("1: yes, 2: B"). Apply those answers the
 same way (test first for bugs, smallest checks, no commit) and report again, covering only
 what changed.
