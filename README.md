@@ -30,6 +30,8 @@ The script needs `git`; if it is missing, the script prints the command to insta
   original is kept in `~/.local/state/shellmoi/`. Later runs leave the file alone, so a
   setting you remove stays removed. Without `jq` it is left alone, and the script prints
   a `diff` command to compare
+- links `.codex/AGENTS.md`, the global instructions for Codex, into `~/.codex/`; the
+  tracked `.claude/CLAUDE.md` is a link to the same file, so Claude Code reads it too
 - links each skill directory on its own (see [Skills](#skills)), so other skills already
   in `~/.claude/skills` and `~/.codex/skills` stay
 - prints the command to install bash-completion if it is missing (see below), and on
