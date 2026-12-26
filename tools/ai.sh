@@ -11,12 +11,12 @@ install_codex() { curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_IN
 install_codex_auth() {
     ensure node
     # The unscoped codex-auth package is another switcher with the same command
-    if npm ls -g codex-auth >/dev/null 2>&1; then
+    if npm_global_has codex-auth; then
         npm_global_remove codex-auth
     fi
     npm_global @loongphy/codex-auth
 }
-installed_codex_auth() { has codex-auth && npm ls -g @loongphy/codex-auth >/dev/null 2>&1; }
+installed_codex_auth() { has codex-auth && npm_global_has @loongphy/codex-auth; }
 
 # Code knowledge graph for AI agents
 install_codegraph() {
@@ -33,7 +33,7 @@ install_openspec() {
 # Agent skill: architecture diagrams from a codebase
 install_archify() {
     ensure node
-    npx -y skills add tt-a1i/archify --skill archify --agent claude-code codex --global --yes
+    npx_run skills add tt-a1i/archify --skill archify --agent claude-code codex --global --yes
 }
 installed_archify() { [ -e "$HOME/.claude/skills/archify" ]; }
 
@@ -46,7 +46,7 @@ install_groma() {
 # Agent skill: design vocabulary for building and polishing interfaces
 install_impeccable() {
     ensure node
-    npx -y skills add pbakaus/impeccable --skill impeccable --agent claude-code codex --global --yes
+    npx_run skills add pbakaus/impeccable --skill impeccable --agent claude-code codex --global --yes
 }
 installed_impeccable() { [ -e "$HOME/.claude/skills/impeccable" ]; }
 

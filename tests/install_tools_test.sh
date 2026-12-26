@@ -156,14 +156,33 @@ expect_call "brew services start colima"
 expect_call "brew link --force node@$NODE_MAJOR"
 expect_call "brew install --quiet bun"
 expect_call "brew install --quiet ketch"
-expect_call "npm install -g @colbymchenry/codegraph"
-expect_call "npm install -g @loongphy/codex-auth"
+expect_call "npm install -g --min-release-age=7 @colbymchenry/codegraph"
+expect_call "npm install -g --min-release-age=7 @loongphy/codex-auth"
 # The stubbed npm finds every package, so the old codex-auth is removed first
 expect_call "npm uninstall -g codex-auth"
 expect_call "brew install --quiet rsync"
 
 # macOS's own /usr/bin/rsync does not count: it lacks options push.sh uses
 installed_rsync && fail "macOS counts rsync as installed without Homebrew's"
+
+## NPM PACKAGES ON LINUX ##
+
+# In ~/.local and without sudo, so that a package's install script does not run as root
+: > "$calls"
+(
+    is_mac() { return 1; }
+    npm_global example@1 @scope/example > "$work/out"
+    npm_global_remove example
+)
+grep -q '^sudo ' "$calls" && fail "npm packages are installed with sudo on Linux"
+grep -qxF "npm install -g --prefix $HOME/.local --min-release-age=7 example@1 @scope/example" "$calls" ||
+    fail "npm packages do not go in ~/.local on Linux: $(cat "$calls")"
+grep -qxF "npm uninstall -g --prefix $HOME/.local example" "$calls" ||
+    fail "npm packages are not removed from ~/.local on Linux: $(cat "$calls")"
+# The stubbed npm finds every package, so both count as also in the system's folder
+grep -qxF "    sudo npm uninstall -g example" "$work/out" &&
+    grep -qxF "    sudo npm uninstall -g @scope/example" "$work/out" ||
+    fail "no hint to remove the copies in the system's folder: $(cat "$work/out")"
 
 ## UNATTENDED INSTALLS (--ensure) ##
 

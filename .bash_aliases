@@ -102,11 +102,6 @@ alias commitx='codex e --ephemeral -c model_reasoning_effort=low /commit 2>/dev/
 
 pr-review() { claude "/code-review PR $1"; }
 
-## AWS ##
-
-alias aws-login='aws sso login --profile common'
-alias aws-login-code='aws sso login --profile common --use-device-code'
-
 ## KUBERNETES ##
 
 # Show the current namespace, or switch to the given one
