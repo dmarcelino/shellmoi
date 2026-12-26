@@ -128,9 +128,9 @@ folders that shellmoi loads:
 
 A profile's `.system/` folder is laid out like `/` rather than `~`: for files that belong
 to the system, such as `/etc/resolver/corp.example`, which sends a domain's DNS lookups to
-its own servers while another VPN, such as Tailscale, handles the rest. The install never
-links them, as a link to a file you can edit would let any program running as you change
-the system's settings, and never runs `sudo`. It compares each file with the system's and
+its own servers. The install never links them, as a link to a file you can edit would let
+any program running as you change the system's settings, and never runs `sudo`. It
+compares each file with the system's and
 prints the commands that copy the missing or different ones. A missing file is installed
 owned by root, mode 644, in a folder made with mode 755 if there is none:
 
@@ -295,6 +295,12 @@ dependencies; on Linux, sudo asks for the password once, right after the checkli
 Installed tools are marked in the checklist; tick one to install it again or update it. No
 installer edits `~/.bashrc`: it already sets up `PATH` and the tools that need it.
 
+npm packages are never installed with `sudo`, as a package's install script would then run
+as root: on Linux they go in `~/.local`, with their commands in `~/.local/bin`. To update
+one by hand there, pass the same folder: `npm update -g --prefix ~/.local`. npm and npx
+also skip releases less than 7 days old (`min-release-age`, npm 11.10 or later), as a bad
+release is usually pulled within days.
+
 Scripts can install tools without the checklist: `--ensure` installs the named tools that
 are missing and does nothing for the others; sudo asks for the password only if one is
 missing.
@@ -316,7 +322,7 @@ supported_mytool() { ! is_mac; }                # optional; false hides it on th
 both. Otherwise start the function with `if is_mac; then brew_install <formula>; return; fi`.
 Hyphens in a tool name become underscores in the function name (`install_docker_ce`).
 `install-tools.sh` provides the helpers: `ensure <tool>` for dependencies, `is_mac`,
-`pkg_install`, `apt_install`, `brew_install`, `npm_global`, `add_apt_source`,
+`pkg_install`, `apt_install`, `brew_install`, `npm_global`, `npx_run`, `add_apt_source`,
 `gh_latest`, `deb_arch`, `os_codename`, `enter_tmp` and `link_local`.
 
 ## Bash

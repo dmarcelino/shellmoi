@@ -149,21 +149,56 @@ pkg_install() {
     fi
 }
 
-# Installs global npm packages; Homebrew's node owns its prefix, so no sudo there
-npm_global() {
+# Days a release must be out before npm installs it: a bad release is usually pulled within
+# days. npm before 11.10 does not know the setting, and warns.
+NPM_MIN_RELEASE_AGE=7
+
+# Runs an npm command on the global packages, never with sudo: a package's install script
+# would run as root. On Linux they go in ~/.local, as the system's folder belongs to root;
+# with the flag, not npm's prefix setting, which nvm refuses. Homebrew's node owns its prefix.
+npm_g() {
+    local command=$1
+    shift
     if is_mac; then
-        npm install -g "$@"
+        npm "$command" -g "$@"
     else
-        sudo npm install -g "$@"
+        npm "$command" -g --prefix "$HOME/.local" "$@"
     fi
 }
 
-npm_global_remove() {
+# Installs global npm packages, each given as <name> or <name>@<version>
+npm_global() {
+    local spec name
+    npm_g install "--min-release-age=$NPM_MIN_RELEASE_AGE" "$@"
     if is_mac; then
-        npm uninstall -g "$@"
-    else
-        sudo npm uninstall -g "$@"
+        return
     fi
+    # A copy from when these went in the system's folder: ~/.local/bin wins on PATH, but
+    # the old copy is never updated
+    for spec in "$@"; do
+        name=$spec
+        case "$spec" in
+            ?*@*) name=${spec%@*} ;;
+        esac
+        if npm ls -g "$name" >/dev/null 2>&1; then
+            echo "An older copy of $name is in the system's folder. To remove it:"
+            echo "    sudo npm uninstall -g $name"
+        fi
+    done
+}
+
+npm_global_remove() {
+    npm_g uninstall "$@"
+}
+
+# Whether the global npm package is installed, where npm_global puts it
+npm_global_has() {
+    npm_g ls "$1" >/dev/null 2>&1
+}
+
+# Runs a package's command with npx, under the same rule for new releases
+npx_run() {
+    npm_config_min_release_age=$NPM_MIN_RELEASE_AGE npx -y "$@"
 }
 
 # Adds a vendor apt repository signed with the key at key_url, e.g.

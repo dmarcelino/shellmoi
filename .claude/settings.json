@@ -10,10 +10,8 @@
   "permissions": {
     "allow": [
       "Bash(openspec)",
-      "Bash(rg --files)",
-      "mcp__codegraph__*"
-    ],
-    "defaultMode": "auto"
+      "Bash(rg --files)"
+    ]
   },
   "model": "opus",
   "enabledPlugins": {
@@ -39,13 +37,6 @@
       "effortLevel": "high"
     }
   },
-  "pluginConfigs": {
-    "pa-voice@synced": {
-      "options": {
-        "python_executable": "/usr/bin/python3"
-      }
-    }
-  },
   "tui": "fullscreen",
   "voice": {
     "enabled": true,
@@ -54,7 +45,6 @@
   "skipWorkflowUsageWarning": true,
   "theme": "auto",
   "autoCompactEnabled": true,
-  "remoteControlAtStartup": true,
   "preferredNotifChannel": "terminal_bell",
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
