@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+# Sets the commit email (user.email) of the git repository you are in; with -r, also of every
+# repository below it, or below the current folder, submodules included. Runs as
+# `git set-email` too.
+#
+#   git-set-email [-r] [--dry-run] [address]
+#
+# Without an address, it uses your GitHub no-reply address: $SHELLMOI_NOREPLY_EMAIL if set,
+# else that of the active gh account. Repositories with remotes, none of them on GitHub, are
+# skipped. Changes neither the global config nor commits already made.
+# Must run under Bash 3.2 (the macOS default), so no mapfile or associative arrays.
+
+set -euo pipefail
+
+usage() {
+    echo "Usage: git-set-email [-r] [--dry-run] [address]"
+    echo
+    echo "Sets user.email in the git repository you are in. Skips repositories not on GitHub."
+    echo
+    echo "address          default: your GitHub no-reply address, from SHELLMOI_NOREPLY_EMAIL"
+    echo "                 or gh"
+    echo "-r, --recursive  also every repository below it, or below the current folder when"
+    echo "                 that is not in one: at any depth, submodules included"
+    echo "--dry-run        shows what would change, and changes nothing"
+}
+
+is_email() {
+    case "$1" in
+        *[[:space:]\<\>]*|*@*@*) return 1 ;;
+        ?*@?*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+# Prints the GitHub no-reply address, or fails
+noreply_address() {
+    if [ -n "${SHELLMOI_NOREPLY_EMAIL:-}" ]; then
+        echo "$SHELLMOI_NOREPLY_EMAIL"
+    else
+        gh api --hostname github.com user \
+            --jq '"\(.id)+\(.login)@users.noreply.github.com"' 2>/dev/null
+    fi
+}
+
+is_github_host() {
+    case "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" in
+        github.com|www.github.com|ssh.github.com) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+# Whether the remote URL is on GitHub, also through a Host alias in the SSH config
+is_github_url() {
+    local url=$1 host ssh=false
+    case "$url" in
+        ssh://*|git+ssh://*) ssh=true host=${url#*://} host=${host%%/*} ;;
+        *://*) host=${url#*://} host=${host%%/*} ;;
+        /*|./*|../*) return 1 ;;
+        *:*) ssh=true host=${url%%:*} ;;
+        *) return 1 ;;
+    esac
+    host=${host##*@}
+    host=${host%%:*}
+    if is_github_host "$host"; then
+        return 0
+    fi
+    $ssh || return 1
+    host=$(ssh -G -- "$host" 2>/dev/null | awk '$1 == "hostname" { print $2; exit }') || return 1
+    is_github_host "$host"
+}
+
+# Whether the repository has remotes, none of them on GitHub
+is_elsewhere() {
+    local remote url found=false
+    while IFS= read -r remote; do
+        found=true
+        # get-url applies url.<base>.insteadOf
+        url=$(git -C "$1" remote get-url "$remote" 2>/dev/null) || continue
+        if is_github_url "$url"; then
+            return 1
+        fi
+    done < <(git -C "$1" remote)
+    $found
+}
+
+# Sets the address in one repository, shown under the given name; fails if it could not
+set_email() {
+    local dir=$1 name=$2 old
+    if ! git -C "$dir" rev-parse --git-dir >/dev/null 2>&1; then
+        echo "  failed         $name (git cannot open it)"
+        return 1
+    fi
+    if is_elsewhere "$dir"; then
+        echo "  skipped        $name (not on GitHub)"
+        return 0
+    fi
+    if [ "$(git -C "$dir" config --local user.email || true)" = "$ADDRESS" ]; then
+        echo "  up to date     $name"
+        return 0
+    fi
+    old=$(git -C "$dir" config user.email || true)
+    old=${old:-not set}
+    if $DRY_RUN; then
+        echo "  would set      $name: $old -> $ADDRESS"
+    elif git -C "$dir" config --local --replace-all user.email "$ADDRESS"; then
+        echo "  set            $name: $old -> $ADDRESS"
+    else
+        echo "  failed         $name"
+        return 1
+    fi
+}
+
+# Prints the folder that holds the repository's config, which its worktrees share
+common_dir() {
+    (cd "$1" && cd "$(git rev-parse --git-common-dir)" && pwd -P) 2>/dev/null
+}
+
+# Sets the address in every repository in the current folder and below, shown under its path
+# after the given prefix. Submodules have a .git too, a file, so one search finds them all.
+# It does not follow symlinks, and does not find bare repositories.
+set_email_below() {
+    local prefix=$1 path dir name common seen=$'\n' found=false failed=false
+    echo "Searching for repositories in $PWD"
+    while IFS= read -r -d '' path; do
+        found=true
+        dir=${path%/.git}
+        name=$prefix${dir#./}
+        if [ "$dir" = . ]; then
+            name=${prefix%/}
+        fi
+        # Each repository once, not again for each of its worktrees
+        common=$(common_dir "$dir") || common=""
+        if [ -n "$common" ]; then
+            if [[ $seen == *$'\n'"$common"$'\n'* ]]; then
+                continue
+            fi
+            seen="$seen$common"$'\n'
+        fi
+        set_email "$dir" "$name" || failed=true
+    done < <(find . -name node_modules -prune -o -name .git -prune -print0 2>/dev/null |
+        LC_ALL=C sort -z)
+    if ! $found; then
+        echo "No git repositories in $PWD" >&2
+        return 1
+    fi
+    ! $failed
+}
+
+main() {
+    local arg given=false recursive=false top
+    ADDRESS=""
+    DRY_RUN=false
+    for arg in "$@"; do
+        case "$arg" in
+            -h|--help)
+                usage
+                exit 0
+                ;;
+            -r|--recursive) recursive=true ;;
+            --dry-run) DRY_RUN=true ;;
+            -*)
+                echo "Unknown option: $arg" >&2
+                usage >&2
+                exit 2
+                ;;
+            *)
+                if $given; then
+                    usage >&2
+                    exit 2
+                fi
+                given=true
+                ADDRESS=$arg
+                ;;
+        esac
+    done
+    if ! $given && ! ADDRESS=$(noreply_address); then
+        echo "Cannot tell your GitHub no-reply address. Log in with gh auth login, set" >&2
+        echo "SHELLMOI_NOREPLY_EMAIL, or give an address: git-set-email <address>" >&2
+        exit 1
+    fi
+    if ! is_email "$ADDRESS"; then
+        echo "Not an email address: '$ADDRESS'" >&2
+        exit 2
+    fi
+
+    # Variables such as GIT_DIR, set in a git hook, would point every command at one repository
+    # shellcheck disable=SC2046  # one name per word
+    unset $(git rev-parse --local-env-vars)
+
+    if ! git rev-parse --git-dir >/dev/null 2>&1; then
+        if ! $recursive; then
+            echo "Not in a git repository: $PWD" >&2
+            echo "To set it in every repository below this folder, pass -r." >&2
+            exit 1
+        fi
+        top=""
+    else
+        # Fails in a bare repository, which has nothing below it to search
+        top=$(git rev-parse --show-toplevel 2>/dev/null) || recursive=false
+    fi
+
+    if $DRY_RUN; then
+        echo "Dry run: nothing is changed"
+    fi
+    echo "Address: $ADDRESS"
+    if $recursive; then
+        if [ -n "$top" ]; then
+            cd "$top"
+            top="${top##*/}/"
+        fi
+        set_email_below "$top"
+        return
+    fi
+    top=${top:-$PWD}
+    set_email "$top" "${top##*/}"
+    if [ -f "$top/.gitmodules" ]; then
+        echo "Its submodules are not included; pass -r for them too."
+    fi
+}
+
+main "$@"

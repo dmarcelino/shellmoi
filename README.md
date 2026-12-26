@@ -477,6 +477,24 @@ tracked. Git reads it after `.config/git/config`, and `git config --global` writ
 The install script creates an empty one if it is missing: without it,
 `git config --global` would write to `.config/git/config` in this repository.
 
+`git-set-email` sets `user.email` in the repository you are in. It uses your GitHub
+no-reply address, so commits don't publish your real one, or the address you give:
+
+```bash
+git-set-email                  # your GitHub no-reply address
+git-set-email me@example.com   # another address
+git-set-email -r --dry-run     # show what -r would change
+git-set-email -r               # every repository below too, submodules included
+```
+
+With `-r` it searches at any depth, from the top of the repository you are in or, outside
+one, from the current folder. It leaves out `node_modules`, folders behind symlinks, bare
+repositories, and submodules not checked out yet: run it again after initializing those.
+
+The no-reply address is `SHELLMOI_NOREPLY_EMAIL`, if set, such as in `~/.bashrc.local`, else
+that of the active `gh` account. Repositories with remotes, none of them on GitHub, are
+skipped. Commits already made keep their address. `tests/set_email_test.sh` checks this.
+
 ## Skills
 
 Skills for Claude Code and Codex, which read the same format. The repository keeps one
