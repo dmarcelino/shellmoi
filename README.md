@@ -401,6 +401,13 @@ in the C locale tmux draws every non-ASCII character as `_`. Such a session gets
 keeps it. A tmux server started before keeps the C locale until `tmux kill-server`.
 `tests/locale_test.sh` checks this.
 
+On macOS, `SSH_AUTH_SOCK` is set there too when no live agent is: sshd gives a session
+none unless the client forwards one with `ssh -A`, and tmux attached over SSH then removes
+it from new panes, so git asks for the key's passphrase to sign each commit. `.bashrc`
+points it at the ssh-agent macOS runs for each user, which holds the keys added from the
+keychain. A live agent, such as a forwarded one, is kept. Panes opened before keep what
+they had: open a new one. `tests/ssh_agent_test.sh` checks this.
+
 A command run over SSH, such as `ssh mac-box claude`, starts a non-interactive shell that
 reads none of these files on macOS, so `PATH` is the system's. Run it in a login shell
 instead: `ssh mac-box bash -lc claude`.

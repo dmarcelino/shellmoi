@@ -78,6 +78,24 @@ if [ -z "${LC_ALL:-}${LC_CTYPE:-}${LANG:-}" ]; then
     unset available candidate
 fi
 
+## SSH AGENT ##
+
+# macOS starts an ssh-agent for each user, which holds the keys added from the keychain, but
+# sshd gives its sessions no SSH_AUTH_SOCK unless the client forwards an agent (ssh -A).
+# tmux attached over SSH then removes it from new panes too (update-environment), and git
+# asks for the key's passphrase to sign each commit. Use that agent when none is set or the
+# one set is gone, such as an agent forwarded by an SSH session that has ended. Older macOS
+# keeps the socket under /private/tmp. A glob, not launchctl: no command for every shell.
+if [[ $OSTYPE == darwin* ]] && [ ! -S "${SSH_AUTH_SOCK:-}" ]; then
+    for sock in /private/var/run/com.apple.launchd.*/Listeners /private/tmp/com.apple.launchd.*/Listeners; do
+        if [ -S "$sock" ] && [ -O "$sock" ]; then
+            export SSH_AUTH_SOCK=$sock
+            break
+        fi
+    done
+    unset sock
+fi
+
 # If not running interactively, don't do anything more
 case $- in
     *i*) ;;
