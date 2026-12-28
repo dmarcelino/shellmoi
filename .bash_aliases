@@ -54,7 +54,7 @@ code() {
 ## NETWORK ##
 
 # Print this machine's IPv4 address on the local network; fails if there is none
-get_ip() {
+get-ip() {
     local ip interface
     if [ "$(uname -s)" = Darwin ]; then
         for interface in $(ipconfig getiflist); do
@@ -151,7 +151,7 @@ alias docker-prune='docker network prune -f && docker image prune --all --filter
 # other devices on the local network can open it too, over plain HTTP.
 cachety() {
     local port=8010 ip
-    ip=$(get_ip)
+    ip=$(get-ip)
     echo "cachety on this machine:  http://localhost:$port"
     [ -n "$ip" ] && echo "cachety on the network:   http://$ip:$port"
     docker run --rm -p "$port:8080" ghcr.io/cachety/cachety
