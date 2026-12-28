@@ -131,3 +131,6 @@ alias mvn-dependencies='mvn project-info-reports:dependencies && npx @wcj/html-t
 ## DOCKER ##
 
 alias docker-prune='docker network prune -f && docker image prune --all --filter "until=240h"'
+
+# Watermark, sign and merge PDFs and photos in the browser, at http://localhost:8000
+alias cachety='docker run --rm -p 127.0.0.1:8000:8080 ghcr.io/cachety/cachety'
