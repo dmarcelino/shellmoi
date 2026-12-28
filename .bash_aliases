@@ -51,6 +51,21 @@ code() {
     echo "vscode://vscode-remote/ssh-remote+${SHELLMOI_CODE_HOST:-$USER@$address}${dir// /%20}"
 }
 
+## NETWORK ##
+
+# Print this machine's IPv4 address on the local network; fails if there is none
+get_ip() {
+    local ip interface
+    if [ "$(uname -s)" = Darwin ]; then
+        for interface in $(ipconfig getiflist); do
+            ip=$(ipconfig getifaddr "$interface") && break
+        done
+    else
+        ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+    fi
+    [ -n "$ip" ] && echo "$ip"
+}
+
 ## GIT ##
 
 # Prune merged worktrees, then delete local branches whose remote branch is gone
@@ -132,5 +147,12 @@ alias mvn-dependencies='mvn project-info-reports:dependencies && npx @wcj/html-t
 
 alias docker-prune='docker network prune -f && docker image prune --all --filter "until=240h"'
 
-# Watermark, sign and merge PDFs and photos in the browser, at http://localhost:8010
-alias cachety='docker run --rm -p 127.0.0.1:8010:8080 ghcr.io/cachety/cachety'
+# Watermark, sign and merge PDFs and photos in the browser. Listens on all interfaces, so
+# other devices on the local network can open it too, over plain HTTP.
+cachety() {
+    local port=8010 ip
+    ip=$(get_ip)
+    echo "cachety on this machine:  http://localhost:$port"
+    [ -n "$ip" ] && echo "cachety on the network:   http://$ip:$port"
+    docker run --rm -p "$port:8080" ghcr.io/cachety/cachety
+}
