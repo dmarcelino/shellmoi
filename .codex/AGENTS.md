@@ -37,3 +37,16 @@ or another worktree. In a submodule, that is the submodule's own root.
   `--base` if the branch exists). It picks the right path and runs the setup hooks.
 - For a throwaway checkout without a branch: `git worktree add --detach
   <main checkout>/.worktrees/<name> <ref>`. Remove it with `git worktree remove` when done.
+
+## Tests
+
+Defaults for when the repository's own instructions don't say otherwise.
+
+- While working, run only the tests for what you changed and for what the change could
+  break, plus quick checks such as the linter or type check.
+- Leave the full suite to CI if CI runs it for this change. If it doesn't, or you can't
+  tell, run it once at the end, not after each edit.
+- Add a test for behaviour that no test covers yet, at the lowest level that can show it.
+  Extend an existing test before adding a similar one.
+- Say which tests you ran and what is left to CI. If CI fails, run the failing test
+  locally, not the whole suite.
