@@ -13,7 +13,9 @@ workflow to start from, or another time limit. With no arguments, review the rep
 are in.
 
 **Propose only.** Do not edit files, commit, push, start or cancel runs, or change settings,
-labels or PRs. Carrying out the plan is a separate request, after the report.
+labels or PRs. Carrying out the plan is a separate request, after the report. Trials are fine,
+but only in a scratch copy outside the user's checkouts and worktrees: an install or a build
+leaves files behind, also in the folders it reads from. Remove the copy at the end.
 
 **The target**, unless the user gives another: from the push to the end of the last check,
 waiting included, half of the runs take under 5 minutes and 9 in 10 take under 10.
@@ -45,6 +47,9 @@ gh api --paginate "repos/{owner}/{repo}/actions/runs/<id>/jobs?per_page=100" --j
   | [.name, .conclusion, (.started_at|fromdate)-(.created_at|fromdate),
      (.completed_at|fromdate)-(.started_at|fromdate),
      (if (.runner_name // "") == "" then "no runner" else .runner_name end)] | @tsv'
+# the log of one job, without colour codes. An older gh does not know the option: leave it out
+gh api --allow-escape-sequences "repos/{owner}/{repo}/actions/jobs/<job id>/logs" |
+  perl -pe 's/\e\[[0-9;]*[A-Za-z]//g'
 ```
 
 A job without a runner that was not skipped never started: all of its time is waiting, though
@@ -61,7 +66,9 @@ Work out:
 - **What the chain is made of**: waiting for a runner, setup, build, tests.
 - **The time of each test file**, from the logs, reports or recorded timings. Tests in one
   file can run at the same time, so use the time of the file, not the sum of its tests. Do
-  not run the whole suite locally to get this. Run a slow file alone if you must.
+  not run the whole suite locally only to get this. Run a slow file alone if you must.
+- **Jobs that only open branches have**: list them apart, and give the total with and without
+  them. They need a change on their own branch.
 - **Why runs fail**: a real fault, a flaky test, a time limit, or no runner.
 
 ## 2. Name the cause
@@ -87,8 +94,9 @@ the target, or when a check clearly does not belong on a pull request.
 - Take jobs off scarce runners when they do not need that platform.
 - Spread test files by their recorded time, not by their number. The longest file plus the
   setup is the shortest that a part can take.
-- Run more at the same time. More processes on one runner help when tests wait. When they
-  keep the processor busy, only more runners help.
+- Run more at the same time. First try more processes in the same job: it needs no extra
+  runner and no second setup. It helps when tests wait, or when they leave processors of the
+  runner idle. Add jobs only when the processors are all busy.
 - Merge small jobs when waiting and setup cost more than the work.
 - Make the slowest files cheaper: wait for a condition instead of sleeping, share an
   expensive setup, answer inside the process where the started program is not the subject.
@@ -107,6 +115,17 @@ the target, or when a check clearly does not belong on a pull request.
   old or never fails is not redundant for that reason. Keep the tests for security, data loss
   and bugs that were fixed.
 - Say how much time it saves. It is often little, and then the reason is upkeep, not speed.
+
+**Try it before you propose it.** For the one or two jobs that set the time, test the cause and
+the remedy in a scratch copy, for example the slow suite with as many processes as the runner
+has processors. Compare the alternatives, and look for tests that fail only in parallel. Keep a
+trial to a few minutes. If you cannot try a remedy, call it untested in the report.
+
+**Check the path that stays.** When a proposal changes a trigger, a job or what calls a workflow,
+follow what still runs: the concurrency groups (a called workflow sees the caller's branch and
+name, so two runs can cancel each other), conditions, permissions, required checks, and the
+tests and docs that describe the workflow. What the change breaks or exposes is part of the
+proposal.
 
 Know these traps:
 - A required check whose workflow is skipped by a path filter stays pending and blocks the
@@ -157,14 +176,15 @@ Keep it short, and point out instructions that contradict it.
 
 ## 6. Report
 
-Use these sections, in this order, and leave out any that are empty:
+Use these sections, in this order, and leave out any that are empty. The verdict, the proposals
+and the decisions matter most: keep the others to what the user needs to judge those.
 
 1. **Verdict**: two or three sentences. The time now, where it goes, and the time expected.
 2. **Where the time goes**: a table of the slowest chain with the wait and the run time of each
    job, and the slowest test files if they matter. Say how many runs it is based on.
 3. **Proposals**: numbered, in the groups A, B and C, most time saved first. For each one: the
-   change and its file, the time saved and how you got the number, and what it costs in
-   quality, money or upkeep.
+   change and its file, the time saved, whether that was tried or calculated, and what it costs
+   in quality, money or upkeep.
 4. **What runs when**: a table of the checks for a pull request, the default branch, the night
    and a release, now and after the plan.
 5. **The price**: each kind of fault that can now reach the default branch, and when it is
