@@ -521,6 +521,7 @@ copy in `.codex/skills`; `.claude/skills` is a link to it. All are invoked expli
 | `review-prs`    | Serious findings in PRs as ready-to-paste review remarks            |
 | `fixit`         | After a review: fixes the clear findings, asks about the rest       |
 | `leaks`         | Stops private or secret data before a commit, push or merge         |
+| `lean-ci`       | Proposes a plan for fast PR checks and local tests; changes nothing |
 
 The install script links `~/.claude/skills/<name>` and `~/.codex/skills/<name>` to each
 skill. A skill already at that place is moved to `~/.claude/skills.bak.<timestamp>/` or

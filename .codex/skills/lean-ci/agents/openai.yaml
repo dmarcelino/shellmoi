@@ -1,0 +1,7 @@
+interface:
+  display_name: "Lean CI"
+  short_description: "Measures slow PR checks, proposes a plan to make them fast"
+  default_prompt: "Use $lean-ci to measure where the time of this project's pull request checks goes, and propose a plan that brings them under 5 minutes, 10 at most, without losing quality. Change nothing."
+
+policy:
+  allow_implicit_invocation: false
